@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1020">
+<title>LEVEL UP — Amaan's System</title>
+<style>
+:root{color-scheme:dark;--bg:#080d19;--panel:#111b2e;--panel2:#17243b;--line:#263653;--blue:#55b5ff;--cyan:#75e2e2;--muted:#9aacc8;--white:#f3f7ff;--gold:#f3cf75}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#142440 0,#080d19 58%);color:var(--white);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+main{max-width:720px;margin:auto;padding:18px 14px 42px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.brand{font-weight:900;letter-spacing:3px;font-size:18px}.online{font-size:11px;color:#8de8c2;border:1px solid #28624f;padding:6px 10px;border-radius:30px;letter-spacing:1px}
+.hero{background:linear-gradient(145deg,#172b49,#10182a 65%);border:1px solid #2a4164;border-radius:22px;padding:20px;box-shadow:0 16px 45px #0005}.eyebrow{color:var(--muted);font-size:11px;letter-spacing:2px;font-weight:700}.player{font-size:28px;font-weight:900;letter-spacing:2px;margin:5px 0 12px}.levelrow{display:flex;align-items:center;justify-content:space-between}.level{font-size:29px;font-weight:900;color:var(--blue)}.rank{border:1px solid #38618c;background:#183453;color:#a8d8ff;padding:7px 12px;border-radius:30px;font-weight:800;font-size:12px}
+.bar{height:11px;background:#263650;border-radius:30px;overflow:hidden;margin:9px 0}.fill{height:100%;background:linear-gradient(90deg,#328bff,#78dcff);width:0%;transition:width .25s}
+.small{font-size:12px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0 20px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}.stat strong{display:block;font-size:23px}.stat span{font-size:11px;color:var(--muted)}
+.section{margin-top:22px}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.section h2{font-size:16px;letter-spacing:1px;margin:0}.tag{font-size:10px;color:#b7dfff;background:#183653;padding:6px 9px;border-radius:20px}
+.quest{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px;margin:9px 0;display:flex;gap:12px;align-items:center}.quest input{width:21px;height:21px;accent-color:#52b6ff;flex-shrink:0}.questbody{flex:1;min-width:0}.questname{font-weight:700;font-size:14px}.questdesc{font-size:11px;color:var(--muted);margin-top:3px}.xp{font-size:11px;color:#9ed5ff;font-weight:800;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}.catname{font-size:12px;color:#cbd9ee}.catxp{font-size:19px;font-weight:800;margin-top:5px;color:var(--blue)}
+button{border:0;border-radius:12px;padding:12px 14px;background:#237fc5;color:white;font-weight:800;font-size:13px;cursor:pointer}button.secondary{background:#1b2a42;border:1px solid var(--line);color:#d7e5fa}button.danger{background:#40202b;border:1px solid #703347;color:#ffc2cb}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+input[type=text],select{width:100%;background:#0b1424;color:white;border:1px solid #334866;border-radius:10px;padding:12px;font:inherit;font-size:14px;margin:6px 0 10px}
+.formrow{display:grid;grid-template-columns:1fr 120px;gap:8px}.empty{color:var(--muted);font-size:12px;padding:14px;text-align:center}.achievement{padding:11px;background:var(--panel2);border-radius:12px;margin:7px 0;font-size:13px}.achievement.locked{opacity:.45}.notice{font-size:11px;color:var(--muted);line-height:1.5;margin-top:15px}
+footer{text-align:center;color:#7185a5;font-size:10px;letter-spacing:1px;margin-top:25px}
+@media(min-width:560px){main{padding-top:28px}.player{font-size:34px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="brand">⚔ LEVEL UP</div><div class="online">● SYSTEM ONLINE</div></div>
+ <section class="hero">
+  <div class="eyebrow">PLAYER PROFILE</div><div class="player">AMAAN</div>
+  <div class="levelrow"><div class="level" id="level">LEVEL 1</div><div class="rank" id="rank">RANK E</div></div>
+  <div class="bar"><div class="fill" id="bar"></div></div>
+  <div class="small" id="xptext">0 / 100 XP to next level · 0 total XP</div>
+ </section>
+ <div class="stats">
+  <div class="stat"><strong id="todaycount">0/0</strong><span>QUESTS TODAY</span></div>
+  <div class="stat"><strong id="todayxp">0</strong><span>XP TODAY</span></div>
+  <div class="stat"><strong id="streak">0</strong><span>ACTIVE DAYS</span></div>
+ </div>
+ <section class="section">
+  <div class="sectionhead"><h2>DAILY QUESTS</h2><span class="tag" id="date"></span></div>
+  <div id="quests"></div>
+ </section>
+ <section class="section">
+  <div class="sectionhead"><h2>PLAYER ATTRIBUTES</h2><span class="tag">YOUR XP BY AREA</span></div>
+  <div class="grid" id="categories"></div>
+ </section>
+ <section class="section">
+  <div class="sectionhead"><h2>CREATE A QUEST</h2><span class="tag">CUSTOM MISSION</span></div>
+  <div class="card">
+   <label class="small" for="taskname">Quest name</label><input id="taskname" type="text" maxlength="60" placeholder="e.g. Read for 20 minutes">
+   <div class="formrow"><div><label class="small" for="category">Category</label><select id="category"><option>Body</option><option>Face & skincare</option><option>Mind & learning</option><option>Discipline</option><option>Fitness</option><option>Money & career</option></select></div><div><label class="small" for="points">XP reward</label><select id="points"><option>10</option><option selected>20</option><option>30</option></select></div></div>
+   <button id="add">＋ ADD QUEST</button>
+  </div>
+ </section>
+ <section class="section">
+  <div class="sectionhead"><h2>ACHIEVEMENTS</h2><span class="tag">MILESTONES</span></div>
+  <div id="achievements"></div>
+ </section>
+ <section class="section">
+  <div class="sectionhead"><h2>SYSTEM CONTROLS</h2></div>
+  <div class="actions"><button class="secondary" id="export">BACK UP PROGRESS</button><button class="secondary" id="resetday">RESET TODAY</button></div>
+  <p class="notice">Your progress is saved in this browser on this device. Use “Back up progress” occasionally to download a backup. Reset Today only clears today's quest checkmarks; it does not remove earned XP. A new day starts automatically. Missing a day does not erase your progress.</p>
+ </section>
+ <footer>YOUR LIFE · YOUR QUESTS · YOUR LEVELS</footer>
+</main>
+<script>
+(()=>{
+const base=[
+ {id:'b1',name:'Complete daily self-care',desc:'Take care of your general wellbeing.',cat:'Body',xp:20},
+ {id:'f1',name:'Complete skincare routine',desc:'Follow your gentle, regular care routine.',cat:'Face & skincare',xp:20},
+ {id:'m1',name:'Learn something new',desc:'Study, read or practise a useful skill.',cat:'Mind & learning',xp:20},
+ {id:'d1',name:'Finish a priority task',desc:'Complete one important task.',cat:'Discipline',xp:20},
+ {id:'fit1',name:'Do daily movement',desc:'Choose suitable activity and allow time to recover.',cat:'Fitness',xp:20},
+ {id:'mc1',name:'Work on your future',desc:'Learn about finance, money or career skills.',cat:'Money & career',xp:20}
+];
+const cats=['Body','Face & skincare','Mind & learning','Discipline','Fitness','Money & career'];
+const key='amaan_levelup_v1';
+let data={date:today(),quests:base,checked:[],earned:{},totalXP:0,activeDays:[],history:[]};
+function today(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function load(){try{let x=JSON.parse(localStorage.getItem(key));if(x&&Array.isArray(x.quests)){data={...data,...x};if(data.date!==today()){data.date=today();data.checked=[];} }}catch(e){} save()}
+function save(){localStorage.setItem(key,JSON.stringify(data))}
+function level(){return Math.floor(data.totalXP/100)+1}
+function rank(){let l=level();return l>=50?'S':l>=35?'A':l>=20?'B':l>=10?'C':l>=5?'D':'E'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ let total=data.quests.filter(q=>data.checked.includes(q.id)).reduce((a,q)=>a+q.xp,0);
+ document.getElementById('level').textContent='LEVEL '+level();
+ document.getElementById('rank').textContent='RANK '+rank();
+ document.getElementById('bar').style.width=(data.totalXP%100)+'%';
+ document.getElementById('xptext').textContent=(data.totalXP%100)+' / 100 XP to next level · '+data.totalXP+' total XP';
+ document.getElementById('todaycount').textContent=data.checked.length+'/'+data.quests.length;
+ document.getElementById('todayxp').textContent=total;
+ document.getElementById('streak').textContent=data.activeDays.length;
+ document.getElementById('date').textContent=new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+ document.getElementById('quests').innerHTML=data.quests.map(q=>`<label class="quest"><input type="checkbox" data-id="${esc(q.id)}" ${data.checked.includes(q.id)?'checked':''}><span class="questbody"><div class="questname">${esc(q.name)}</div><div class="questdesc">${esc(q.cat)} · ${esc(q.desc||'Custom quest')}</div></span><span class="xp">+${q.xp} XP</span></label>`).join('')||'<div class="empty">No quests yet. Add one above.</div>';
+ document.getElementById('categories').innerHTML=cats.map(c=>`<div class="cat"><div class="catname">${esc(c)}</div><div class="catxp">${data.earned[c]||0} XP</div></div>`).join('');
+ let milestones=[['First Quest',1],['Getting Started',100],['Level 5',500],['Level 10',1000],['1000 XP',1000]];
+ document.getElementById('achievements').innerHTML=milestones.map(([n,v])=>`<div class="achievement ${data.totalXP>=v?'':'locked'}">${data.totalXP>=v?'🏆':'🔒'} ${n} <span style="float:right;color:#9aacc8">${v} XP</span></div>`).join('');
+ document.querySelectorAll('[data-id]').forEach(el=>el.addEventListener('change',()=>toggle(el.dataset.id,el.checked)));
+}
+function toggle(id,on){
+ let q=data.quests.find(x=>x.id===id);if(!q)return;
+ let was=data.checked.includes(id);
+ if(on&&!was){data.checked.push(id);data.totalXP+=q.xp;data.earned[q.cat]=(data.earned[q.cat]||0)+q.xp;if(!data.activeDays.includes(today()))data.activeDays.push(today());}
+ if(!on&&was){data.checked=data.checked.filter(x=>x!==id);data.totalXP=Math.max(0,data.totalXP-q.xp);data.earned[q.cat]=Math.max(0,(data.earned[q.cat]||0)-q.xp);}
+ save();render();
+}
+document.getElementById('add').addEventListener('click',()=>{
+ let name=document.getElementById('taskname').value.trim();if(!name){alert('Enter a quest name first.');return}
+ let cat=document.getElementById('category').value,xp=Number(document.getElementById('points').value);
+ data.quests.push({id:'q'+Date.now(),name,desc:'Your custom mission.',cat,xp});document.getElementById('taskname').value='';save();render();
+});
+document.getElementById('resetday').addEventListener('click',()=>{if(confirm("Clear today's quest checkmarks? Earned XP will stay.")){data.checked=[];save();render()}});
+document.getElementById('export').addEventListener('click',()=>{
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='amaan-level-up-backup.json';a.click();URL.revokeObjectURL(url);
+});
+load();render();
+})();
+</script>
+</body></html>
